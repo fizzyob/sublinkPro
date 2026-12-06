@@ -314,9 +314,9 @@ jobs:
           printf 'sha=%s\n' "$DEV_SHA" >> "$GITHUB_OUTPUT"
 
   release:
-    needs: [merge-binaries, prepare-preview, build-docker]
+    needs: [merge-binaries, prepare-preview]
     if: >-
-      !cancelled() && needs.merge-binaries.result == 'success' && needs.build-docker.result == 'success' &&
+      !cancelled() && needs.merge-binaries.result == 'success' &&
       (github.ref_type == 'tag' || (github.ref == 'refs/heads/main' &&
        needs.prepare-preview.outputs.published == 'false'))
     runs-on: ubuntu-latest
@@ -376,7 +376,7 @@ jobs:
   build-docker:
     needs: [merge-binaries, prepare-preview]
     if: >-
-      !cancelled() && needs.merge-binaries.result == 'success' &&
+      !cancelled() && github.repository == 'ZeroDeng01/sublinkPro' && needs.merge-binaries.result == 'success' &&
       ((github.ref == 'refs/heads/dev' && needs.merge-binaries.outputs.dev_sha == github.sha) || github.ref_type == 'tag' ||
        (github.ref == 'refs/heads/main' && needs.prepare-preview.result == 'success' &&
         needs.prepare-preview.outputs.published == 'false'))
@@ -438,7 +438,7 @@ jobs:
   publish-preview-alias:
     needs: [prepare-preview, release]
     if: >-
-      !cancelled() && github.ref == 'refs/heads/main' && needs.prepare-preview.result == 'success' &&
+      !cancelled() && github.repository == 'ZeroDeng01/sublinkPro' && github.ref == 'refs/heads/main' && needs.prepare-preview.result == 'success' &&
       (needs.release.result == 'success' || needs.prepare-preview.outputs.published == 'true')
     runs-on: ubuntu-latest
     concurrency:
